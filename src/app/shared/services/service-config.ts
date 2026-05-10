@@ -1,3 +1,5 @@
+import { environment } from '../../../environments/environment';
+
 export default {
-  baseUrl: "https://aldaci-langfella-api.azurewebsites.net"
+  baseUrl: environment.apiBaseUrl,
 };

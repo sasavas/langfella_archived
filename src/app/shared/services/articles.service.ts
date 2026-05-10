@@ -1,12 +1,10 @@
 import {
   HttpClient,
-  HttpErrorResponse,
   HttpHeaders,
 } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { exhaustMap, Observable, take } from 'rxjs';
+import { Observable } from 'rxjs';
 import { Article, DetailedArticle } from '../models/articles';
-import { AuthService } from './auth.service';
 import serverConfig from "./service-config"
 
 @Injectable({
@@ -17,12 +15,11 @@ export class ArticleService {
   private getLearnerArticlesUrl = `${serverConfig.baseUrl}/Learner/Articles` as const;
   private importEpubUrl = `${serverConfig.baseUrl}/Epub/importEpubBookFromFile` as const;
 
-  constructor(private http: HttpClient, private authService: AuthService) {}
+  constructor(private http: HttpClient) {}
 
   getArticles(): Observable<Article[]> {
     let headers = new HttpHeaders({
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${this.authService.token}`,
     });
 
     var request = {
@@ -36,7 +33,6 @@ export class ArticleService {
   getImportedArciles(){
     let headers = new HttpHeaders({
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${this.authService.token}`,
     });
 
     var request = {
@@ -50,7 +46,6 @@ export class ArticleService {
   importEpubFromFile(formData:any): Observable<any>{
     let headers = new HttpHeaders({
       //'Content-Type': 'multipart/form-data',
-      Authorization: `Bearer ${this.authService.token}`,
     });
 
     var request = {
@@ -64,7 +59,6 @@ export class ArticleService {
   getArticle(id: string): Observable<DetailedArticle> {
     let headers = new HttpHeaders({
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${this.authService.token}`,
     });
 
     var request = {

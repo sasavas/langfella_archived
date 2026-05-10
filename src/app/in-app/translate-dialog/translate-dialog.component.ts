@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, MissingTranslationStrategy, Output, 	Si
 import { MatIconModule } from '@angular/material/icon';
 import { WordsService } from '../../shared/services/words.service';
 import { TranslationResult, UserWord } from '../../shared/models/word';
+import { APP_CONSTANTS } from '../../shared/constants/app.constants';
 
 @Component({
   selector: 'app-translate-dialog',
@@ -23,6 +24,7 @@ export class TranslateDialogComponent {
 
   error: any;
   translatedList: any[] = [];
+  private readonly translationConfig = APP_CONSTANTS.translation;
 
 	ngOnChanges(changes: SimpleChanges) {
     this.translatedList = [];
@@ -36,7 +38,7 @@ export class TranslateDialogComponent {
       // SpeechSynthesisUtterance nesnesi oluşturuluyor
       const utterance = new SpeechSynthesisUtterance(this.translateText);
       // Opsiyonel: Seslendirmede kullanılacak dil ve sesi ayarlayabilirsiniz
-      utterance.lang = 'en-US'; // Türkçe için
+      utterance.lang = this.translationConfig.defaultSpeechLanguage;
       // Metni seslendir
       window.speechSynthesis.speak(utterance);
     } else {

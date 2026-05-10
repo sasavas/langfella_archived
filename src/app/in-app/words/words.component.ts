@@ -3,6 +3,7 @@ import { WordsService } from '../../shared/services/words.service';
 import { LogoBasicComponent } from '../../shared/components/logo-basic/logo-basic.component';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
+import { APP_CONSTANTS } from '../../shared/constants/app.constants';
 
 @Component({
   selector: 'app-words',
@@ -16,9 +17,10 @@ export class WordsComponent {
   playCard: boolean = false;
   playCardResult: boolean = false;
   flashCard: any = null;
-  
+
   words: any[] = [];
   error: any;
+  private readonly wordsConfig = APP_CONSTANTS.words;
 
   constructor(
     private wordService: WordsService
@@ -73,7 +75,7 @@ export class WordsComponent {
   }
 
   getRandomElement(words: any[]) {
-    if(words.length === 0) throw new Error("Dizi boş.");
+    if(words.length === 0) throw new Error(this.wordsConfig.emptyListErrorMessage);
     const randomIndex = Math.floor(Math.random() * words.length);
     return words[randomIndex];
   }

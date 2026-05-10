@@ -56,6 +56,7 @@ export class SignUpComponent {
       },
       error: (err) => {
         //TO DO: SWITCH CASE ALL ERRORS
+        console.log("err", err);
         this.error = err.detail;
         alert(this.error);
         this.loading = false;

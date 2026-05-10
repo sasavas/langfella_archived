@@ -22,17 +22,17 @@ export class AuthService {
   user = new BehaviorSubject<User | null>(null);
 
   get token(): string {
-    return JSON.parse(localStorage.getItem('user') || '{}')._jwt;
+    if (typeof localStorage === 'undefined') {
+      return '';
+    }
+
+    return JSON.parse(localStorage.getItem('user') || '{}')._jwt || '';
   }
   constructor(private http: HttpClient, private router: Router) {}
 
   logout() {
-    let headers = new HttpHeaders({
-      Authorization: `Bearer ${this.token}`,
-    });
-
     return this.http
-      .get<any>(this.logoutLink, { headers })
+      .get<any>(this.logoutLink)
       .pipe(tap((response) => {
         this.user.next(null);
         localStorage.removeItem('user');
@@ -159,6 +159,10 @@ export class AuthService {
   // }
 
   autoLogin() {
+    if (typeof localStorage === 'undefined') {
+      return;
+    }
+
     if (localStorage.getItem('user') == null) {
       return;
     }

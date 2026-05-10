@@ -5,6 +5,7 @@ import { CommonModule } from '@angular/common';
 import { TranslationService } from '../../../shared/services/translations.service';
 import { MatIconModule } from '@angular/material/icon';
 import { UserWord } from '../../../shared/models/word';
+import { APP_CONSTANTS } from '../../../shared/constants/app.constants';
 @Component({
   selector: 'app-chapter',
   standalone: true,
@@ -33,6 +34,7 @@ export class ChapterComponent {
   androidTranslation: any = null;
   maxCharAndroid: boolean = false;
   showAndroidTranslation: boolean = false;
+  private readonly translationConfig = APP_CONSTANTS.translation;
 
   constructor(
     private cdRef: ChangeDetectorRef,
@@ -42,7 +44,6 @@ export class ChapterComponent {
   close() {
     this.closingEvent.emit(true);
     window.speechSynthesis.cancel();
-    console.log('selami');
   }
 
   ngOnInit() {
@@ -81,20 +82,20 @@ export class ChapterComponent {
     let s = window.getSelection();
 
      if (s && s.anchorNode && s.toString().length > 0) {
-      if(s && s.anchorNode && s.toString().length > 25) {
-        alert("The selected translation content cannot be longer than 25 characters")
+      if(s && s.anchorNode && s.toString().length > this.translationConfig.maxSelectionLength) {
+        alert(this.translationConfig.maxLengthErrorMessage)
       }else{
         if (event instanceof TouchEvent && event.changedTouches.length > 0) {
           // alert("touch");
           this.translation = s.toString().replace(/["“”]/g, '');
-          this.translationService.getTranslation(this.translation, this.sourceLanguage, "tr").subscribe({
+          this.translationService.getTranslation(this.translation, this.sourceLanguage, this.translationConfig.targetLanguageCode).subscribe({
             next: (response) => {
               console.log(response);
               this.translated = response;
               this.userWord = {
                 text: this.translation,
                 sourceLanguageCode: this.sourceLanguage,
-                targetLanguageCode: "tr",
+                targetLanguageCode: this.translationConfig.targetLanguageCode,
                 translations: this.translated,
                 exampleSentence: this.translation,
                 familiarityLevel: "New",
@@ -167,13 +168,13 @@ export class ChapterComponent {
           .trim()
           .replace(/[.,;"]/g, '');
           this.translation = str.replace(/["“”]/g, '');
-          this.translationService.getTranslation(this.translation, this.sourceLanguage, "tr").subscribe({
+          this.translationService.getTranslation(this.translation, this.sourceLanguage, this.translationConfig.targetLanguageCode).subscribe({
             next: (response) => {
               this.translated = response;
               this.userWord = {
                 text: this.translation,
                 sourceLanguageCode: this.sourceLanguage,
-                targetLanguageCode: "tr",
+                targetLanguageCode: this.translationConfig.targetLanguageCode,
                 translations: this.translated,
                 exampleSentence: this.translation,
                 familiarityLevel: "New",
@@ -202,9 +203,9 @@ export class ChapterComponent {
   handleSelectionChange = () => {
     const selection = window.getSelection();
     if (selection && selection.toString().length > 0) {
-      if( selection.toString().length > 25) {
+      if( selection.toString().length > this.translationConfig.maxSelectionLength) {
         this.maxCharAndroid = true;
-        this.translation = "The maximum character length for translation is 25";
+        this.translation = this.translationConfig.maxLengthInlineMessage;
       }else{
         const selectedText = selection.toString().replace(/["“”]/g, '');
         this.translation = selectedText;
@@ -218,14 +219,14 @@ export class ChapterComponent {
 
   translateForAndroid(){
     this.androidTranslation = this.translation;
-    this.translationService.getTranslation(this.androidTranslation, this.sourceLanguage, "tr").subscribe({
+    this.translationService.getTranslation(this.androidTranslation, this.sourceLanguage, this.translationConfig.targetLanguageCode).subscribe({
       next: (response) => {
         console.log(response);
         this.translated = response;
         this.userWord = {
           text: this.translation,
           sourceLanguageCode: this.sourceLanguage,
-          targetLanguageCode: "tr",
+          targetLanguageCode: this.translationConfig.targetLanguageCode,
           translations: this.translated,
           exampleSentence: this.translation,
           familiarityLevel: "New",
@@ -312,9 +313,9 @@ export class ChapterComponent {
 
         const sentence = sentences[sentenceIndex];
         const utterance = new SpeechSynthesisUtterance(sentence);
-        utterance.lang = 'en-US';
+        utterance.lang = this.translationConfig.defaultSpeechLanguage;
         utterance.rate = .8;
-        utterance.lang = 'en-US'; // Dil ayarı
+        utterance.lang = this.translationConfig.defaultSpeechLanguage;
 
         utterance.onend = () => {
           setTimeout(() => {

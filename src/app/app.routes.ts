@@ -10,6 +10,7 @@ import { ReadingComponent } from './in-app/reading/reading.component';
 import { SiteComponent } from './onboarding/site/site.component';
 import { VerificationComponent } from './onboarding/verification/verification.component';
 import { ResetPasswordComponent } from './onboarding/reset-password/reset-password.component';
+import { authChildGuard, authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -21,6 +22,8 @@ export const routes: Routes = [
   {
     path: 'app',
     component: InAppComponent,
+    canActivate: [authGuard],
+    canActivateChild: [authChildGuard],
     children: [
       { path: '', component: MainScreenComponent },
       { path: 'word', component: WordsComponent },

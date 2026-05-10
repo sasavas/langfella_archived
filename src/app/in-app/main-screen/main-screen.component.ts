@@ -8,6 +8,7 @@ import { Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { ImportArticlesComponent } from '../import-articles/import-articles.component';
 import { LoadingComponent } from '../../shared/components/loading/loading.component';
+import { finalize, forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-main-screen',
@@ -34,33 +35,24 @@ export class MainScreenComponent {
 
   ngOnInit(): void {
     this.loading = true;
-    this.articleService.getArticles().subscribe({
-      next: (response) => {
-        console.log(response);
-        this.articlesLibrary = response;
-        this.loading = false;
-      },
-      error: (err) => {
-        //TO DO: SWITCH CASE ALL ERRORS
-        this.error = err;
-        alert(err);
-        this.loading = false;
-      }
-    });
 
-    this.articleService.getImportedArciles().subscribe({
-      next: (response) => {
-        console.log(response);
-        this.importedArticles = response;
+    forkJoin({
+      articlesLibrary: this.articleService.getArticles(),
+      importedArticles: this.articleService.getImportedArciles(),
+    })
+      .pipe(finalize(() => {
         this.loading = false;
-      },
-      error: (err) => {
-        //TO DO: SWITCH CASE ALL ERRORS
-        this.error = err;
-        alert(err);
-        this.loading = false;
-      }
-    });
+      }))
+      .subscribe({
+        next: ({ articlesLibrary, importedArticles }) => {
+          this.articlesLibrary = articlesLibrary;
+          this.importedArticles = importedArticles;
+        },
+        error: (err) => {
+          this.error = err;
+          alert(err);
+        }
+      });
   }
 
   toggleShowImportArticle(){
