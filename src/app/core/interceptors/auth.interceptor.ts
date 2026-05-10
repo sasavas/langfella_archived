@@ -3,10 +3,26 @@ import { inject } from '@angular/core';
 import { AuthService } from '../../shared/services/auth.service';
 import { environment } from '../../../environments/environment';
 
+const ANONYMOUS_ENDPOINTS = [
+  '/Users/login',
+  '/Users/register',
+  '/Users/verify',
+  '/Users/resetPassword',
+  '/Users/verifyPasswordReset',
+];
+
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const authService = inject(AuthService);
 
-  if (!request.url.startsWith(environment.apiBaseUrl) || request.headers.has('Authorization')) {
+  const isAnonymousEndpoint = ANONYMOUS_ENDPOINTS.some((endpoint) =>
+    request.url.includes(endpoint)
+  );
+
+  if (
+    !request.url.startsWith(environment.apiBaseUrl) ||
+    request.headers.has('Authorization') ||
+    isAnonymousEndpoint
+  ) {
     return next(request);
   }
 

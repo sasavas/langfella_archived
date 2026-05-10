@@ -67,17 +67,21 @@ export class MainScreenComponent {
     this.router.navigate(['app/read/' + id]);
   }
 
-  logout() {
-    this.authService.logout().subscribe({
-      next: (response) => {
-        this.router.navigate(['../../']);
-      },
-      error: (error) => {
-        this.error = error;
-        console.log(error);
-      }
-    })
-  }
+   logout() {
+     this.authService.logout()
+       .pipe(finalize(() => {
+         this.router.navigate(['/lobby/login']);
+       }))
+       .subscribe({
+         next: () => {
+           console.log('Logged out successfully');
+         },
+         error: (error) => {
+           this.error = error;
+           console.error('Logout error:', error);
+         }
+       });
+   }
 
   closeDetail(newData: boolean) {
     this.showImportArticle = false

@@ -1,11 +1,9 @@
 import {
   HttpClient,
   HttpErrorResponse,
-  HttpHeaders,
 } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, catchError, Subject, tap, throwError } from 'rxjs';
-import { Router } from '@angular/router';
+import { BehaviorSubject, catchError, tap, throwError } from 'rxjs';
 import { User } from '../models/user';
 import serviceConfig from './service-config';
 
@@ -28,54 +26,37 @@ export class AuthService {
 
     return JSON.parse(localStorage.getItem('user') || '{}')._jwt || '';
   }
-  constructor(private http: HttpClient, private router: Router) {}
+  constructor(private http: HttpClient) {}
 
   logout() {
     return this.http
       .get<any>(this.logoutLink)
-      .pipe(tap((response) => {
-        this.user.next(null);
-        localStorage.removeItem('user');
-      }));
+      .pipe(
+        tap(() => {
+          this.user.next(null);
+          if (typeof localStorage !== 'undefined') {
+            localStorage.removeItem('user');
+          }
+        }),
+        catchError(this.rhandleError)
+      );
   }
 
-  resetPassword(email:string){
-    let headers = new HttpHeaders({
-      'Content-Type': 'application/json',
-    });
-
-    var request = {
-      url: this.resetLink,
-      headers: headers,
-    };
-
-    return this.http.get<any>(request.url+"/"+email, {
-      headers: request.headers,
-    }).pipe(
-      catchError(this.rhandleError),
-    );
+  resetPassword(email: string) {
+    return this.http
+      .get<any>(`${this.resetLink}/${encodeURIComponent(email)}`)
+      .pipe(catchError(this.rhandleError));
   }
 
-  verifyPasswordReset(code: string, newPassword: string){
-    let headers = new HttpHeaders({
-      'Content-Type': 'application/json',
-    });
-
-    let obj = {
+  verifyPasswordReset(code: string, newPassword: string) {
+    const payload = {
       code,
-      newPassword
+      newPassword,
     };
 
-    var request = {
-      url: this.verifyPassLink,
-      headers: headers,
-    };
-
-    return this.http.post<any>(request.url, obj, {
-      headers: request.headers,
-    }).pipe(
-      catchError(this.rhandleError),
-    );
+    return this.http
+      .post<any>(this.verifyPassLink, payload)
+      .pipe(catchError(this.rhandleError));
   }
 
   login(email: string, password: string) {
@@ -93,25 +74,14 @@ export class AuthService {
   }
 
   signup(email: string, password: string, userName: string) {
-    let headers = new HttpHeaders({
-      'Content-Type': 'application/json',
-    });
-
-    let user = {
+    const payload = {
       email,
-      password: password,
+      password,
       languageCode: 'en',
       userName,
     };
 
-    var request = {
-      url: this.registerlink,
-      headers: headers,
-    };
-
-    console.log(user);
-
-    return this.http.post<any>(request.url, user, { headers: request.headers }).pipe(
+    return this.http.post<any>(this.registerlink, payload).pipe(
       tap((response) => {
         this.handleUser(email, response.userId, response.jwt);
       }),
@@ -120,18 +90,9 @@ export class AuthService {
   }
 
   verify(verificationCode: string) {
-    let headers = new HttpHeaders({
-      'Content-Type': 'application/json',
-    });
-
-    var request = {
-      url: this.verifyLink,
-      headers: headers,
-    };
-
-    return this.http.post<any>(request.url, { verificationCode }, {
-      headers: request.headers,
-    });
+    return this.http
+      .post<any>(this.verifyLink, { verificationCode })
+      .pipe(catchError(this.rhandleError));
   }
 
   // loadStyle(theme?:any): void {
@@ -173,19 +134,40 @@ export class AuthService {
     }
   }
 
-  private rhandleError(error: HttpErrorResponse) {
-    if(error.error){
-      return throwError(() => error.error.detail);
-    } else {
-      let errorMessage = 'An unknown error occured';
-      return throwError(() => errorMessage);
+  private readonly rhandleError = (error: HttpErrorResponse) => {
+    const rawError = error.error;
+
+    if (typeof rawError === 'string' && rawError.trim()) {
+      return throwError(() => rawError);
     }
-  }
+
+    if (rawError && typeof rawError === 'object') {
+      if ('detail' in rawError && typeof rawError.detail === 'string') {
+        return throwError(() => rawError.detail);
+      }
+
+      if ('title' in rawError && typeof rawError.title === 'string') {
+        return throwError(() => rawError.title);
+      }
+    }
+
+    if (error.status === 0) {
+      return throwError(() => 'Network/CORS error: the API is unreachable or blocked by the browser.');
+    }
+
+    if (error.message) {
+      return throwError(() => error.message);
+    }
+
+    return throwError(() => 'An unknown error occurred.');
+  };
 
   private handleUser(email: string, userId: string, jwt: string) {
     const user = new User(email, userId, jwt);
 
     this.user.next(user);
-    localStorage.setItem('user', JSON.stringify(user));
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('user', JSON.stringify(user));
+    }
   }
 }

@@ -47,22 +47,20 @@ export class SignUpComponent {
     private router: Router
   ){}
 
-  submit(){
-    this.loading = true;
-    this.authService.signup(this.email, this.password, this.username).subscribe({
-      next: (response) => {
-        this.signupSuccess = true;
-        this.loading = false;
-      },
-      error: (err) => {
-        //TO DO: SWITCH CASE ALL ERRORS
-        console.log("err", err);
-        this.error = err.detail;
-        alert(this.error);
-        this.loading = false;
-      }
-    })
-    }
+   submit(){
+     this.loading = true;
+     this.authService.signup(this.email, this.password, this.username).subscribe({
+       next: (response) => {
+         this.signupSuccess = true;
+         this.loading = false;
+       },
+       error: (err) => {
+         this.error = typeof err === 'string' ? err : (err?.detail || 'Signup failed');
+         this.loading = false;
+         console.error('Signup error:', this.error);
+       }
+     })
+     }
     clear(){
     this.email ="";
     this.password = "";

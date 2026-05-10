@@ -21,24 +21,22 @@ export class VerificationComponent {
 	) { }
 
 
-  ngOnInit(): void {
-    this.loading = true;
-    this.route.params.subscribe(params => {
-      this.verifyId = params['verifyId'];
-      this.authService.verify(this.verifyId).subscribe({
-        next: (response) => {
-          this.router.navigate(['/app'])
-          this.loading = false;
-          console.log(response);
-        },
-        error: (err) => {
-          //TO DO: SWITCH CASE ALL ERRORS
-          this.error = err.detail;
-          alert(this.error);
-          this.loading = false;
-        }
-      })
-    });
-  }
+   ngOnInit(): void {
+     this.loading = true;
+     this.route.params.subscribe(params => {
+       this.verifyId = params['verifyId'];
+       this.authService.verify(this.verifyId).subscribe({
+         next: (response) => {
+           this.router.navigate(['/app'])
+           this.loading = false;
+         },
+         error: (err) => {
+           this.error = typeof err === 'string' ? err : (err?.detail || 'Verification failed');
+           this.loading = false;
+           console.error('Verification error:', this.error);
+         }
+       })
+     });
+   }
 
 }

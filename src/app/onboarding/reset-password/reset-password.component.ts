@@ -54,38 +54,36 @@ export class ResetPasswordComponent {
     });
   }
 
-  submit(){
-    this.loading = true;
-      if(!this.verificationCode){
-        this.authService.resetPassword(this.email).subscribe({
-          next: (response) => {
-            console.log(response);
-            this.sendToMailSuccess = true;
-            this.loading = false;
-          },
-          error: (err) => {
-            //TO DO: SWITCH CASE ALL ERRORS
-            alert(err);
-            this.loading = false;
-          }
-        })
-    }else{
-      this.authService.verifyPasswordReset(this.verificationCode, this.password).subscribe({
-        next: (response) => {
-          console.log(response);
-          this.resetSuccess = true;
-          this.loading = false;
-        },
-        error: (err) => {
-          //TO DO: SWITCH CASE ALL ERRORS
-          alert(err);
-          this.loading = false;
-        }
-      })
-    }
-  }
+   submit(){
+     this.loading = true;
+       if(!this.verificationCode){
+         this.authService.resetPassword(this.email).subscribe({
+           next: (response) => {
+             this.sendToMailSuccess = true;
+             this.loading = false;
+           },
+           error: (err) => {
+             const errorMsg = typeof err === 'string' ? err : (err?.detail || 'Failed to send reset email');
+             console.error('Reset password error:', errorMsg);
+             this.loading = false;
+           }
+         })
+     }else{
+       this.authService.verifyPasswordReset(this.verificationCode, this.password).subscribe({
+         next: (response) => {
+           this.resetSuccess = true;
+           this.loading = false;
+         },
+         error: (err) => {
+           const errorMsg = typeof err === 'string' ? err : (err?.detail || 'Failed to reset password');
+           console.error('Verify password reset error:', errorMsg);
+           this.loading = false;
+         }
+       })
+     }
+   }
 
-   
+
     clear(){
     this.email ="";
     this.password = "";

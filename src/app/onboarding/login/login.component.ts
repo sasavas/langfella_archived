@@ -44,21 +44,20 @@ export class LoginComponent {
     private router: Router
   ){}
 
-  submit(){
-    this.loading = true;
-    this.authService.login(this.email, this.password).subscribe({
-      next: (response) => {
-        this.router.navigate(['/app'])
-        this.loading = false;
-        console.log(response);
-      },
-      error: (err) => {
-        //TO DO: SWITCH CASE ALL ERRORS
-        alert(err);
-        this.loading = false;
-      }
-    })
-    }
+   submit(){
+     this.loading = true;
+     this.authService.login(this.email, this.password).subscribe({
+       next: (response) => {
+         this.router.navigate(['/app'])
+         this.loading = false;
+       },
+       error: (err) => {
+         this.error = typeof err === 'string' ? err : (err?.detail || 'Login failed');
+         this.loading = false;
+         console.error('Login error:', this.error);
+       }
+     })
+     }
     clear(){
     this.email ="";
     this.password = "";

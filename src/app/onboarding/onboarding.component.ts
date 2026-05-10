@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
-import { RouterOutlet, Router, RouterLink } from '@angular/router';
+import { RouterOutlet, RouterLink } from '@angular/router';
 import { LogoBasicComponent } from '../shared/components/logo-basic/logo-basic.component';
-import { AuthService } from '../shared/services/auth.service';
 import { MatIconModule } from '@angular/material/icon';
 
 
@@ -13,23 +12,7 @@ import { MatIconModule } from '@angular/material/icon';
   styleUrl: './onboarding.component.scss'
 })
 export class OnboardingComponent {
-  isAuthenticated: boolean = false
-  web: boolean = true
-  constructor(
-    private router: Router,
-    private authService: AuthService
-    ) { }
+  web: boolean = true;
 
-  ngOnInit() {
-    this.authService.user.subscribe(user => {
-      this.isAuthenticated = !!user;
-      if(this.isAuthenticated){
-        this.router.navigate(['/app'])
-      }else{
-        // this.router.navigate(['lobby/login'])
-      }
-    });
-
-  }
-
+  constructor() {}
 }

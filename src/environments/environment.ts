@@ -1,6 +1,6 @@
 export const environment = {
   production: false,
-  apiBaseUrl: 'https://localhost:8001 ',
+  apiBaseUrl: 'http://localhost:8000',
   defaultTargetLanguage: 'tr',
   defaultSpeechLanguage: 'en-US',
   maxTranslationSelectionLength: 25,
