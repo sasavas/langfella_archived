@@ -55,6 +55,12 @@ export class ImportArticlesComponent {
     });
   }
 
+  handleDragOver(event: DragEvent) {
+    // Without this the browser doesn't allow dropping here and never fires "drop"
+    event.preventDefault();
+    this.highlightDropArea();
+  }
+
   highlightDropArea() {
     this.dropArea.nativeElement.classList.add('is-active');
   }

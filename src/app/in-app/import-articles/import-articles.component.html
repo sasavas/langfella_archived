@@ -3,7 +3,7 @@
       Import Content <mat-icon (click)="close()" class="material-icons-outlined ms-auto clickable" aria-hidden="false" fontIcon="close"></mat-icon>
   </h4>
   <h6>EPUB</h6>
-  <div class="drop_cont" (dragover)="highlightDropArea()" (dragleave)="unhighlightDropArea()" (drop)="handleDrop($event)">
+  <div class="drop_cont" (dragover)="handleDragOver($event)" (dragleave)="unhighlightDropArea()" (drop)="handleDrop($event)">
       <div class="file-drop-area" #dropArea>
           <span class="fake-btn" (click)="fileInput.click()">Choose file</span>
           <span class="file-msg">or drag and drop file here</span>
