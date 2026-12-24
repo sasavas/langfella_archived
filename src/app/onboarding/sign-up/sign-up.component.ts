@@ -49,6 +49,7 @@ export class SignUpComponent {
 
    submit(){
      this.loading = true;
+     this.error = '';
      this.authService.signup(this.email, this.password, this.username).subscribe({
        next: (response) => {
          this.signupSuccess = true;

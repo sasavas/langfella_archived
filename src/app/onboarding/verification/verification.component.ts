@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { Component, Inject, PLATFORM_ID } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../shared/services/auth.service';
 import { Router, RouterLink } from '@angular/router';
@@ -17,12 +18,20 @@ export class VerificationComponent {
   constructor(
 		private route: ActivatedRoute,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    @Inject(PLATFORM_ID) private platformId: object
 	) { }
 
 
    ngOnInit(): void {
      this.loading = true;
+
+     // Verify only in the browser. With SSR this also runs on the server, which would
+     // use up the code and make the browser's own request fail.
+     if (!isPlatformBrowser(this.platformId)) {
+       return;
+     }
+
      this.route.params.subscribe(params => {
        this.verifyId = params['verifyId'];
        this.authService.verify(this.verifyId).subscribe({
