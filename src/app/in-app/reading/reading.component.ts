@@ -18,6 +18,7 @@ export class ReadingComponent {
   articleId: string = '';
   chapterId: string = '';
   loading: boolean = false;
+  error: string = '';
   currentChapter: any = null;
   lastroute: any = "";
   sourceLang: any = "";
@@ -32,15 +33,23 @@ export class ReadingComponent {
     this.loading = true;
     this.activetedRoute.params.subscribe((response1) => {
       console.log(response1['articleId']);
+      this.error = '';
       if(this.lastroute !== response1['articleId']){
         this.articleService
         .getArticle(response1['articleId'])
-        .subscribe((response) => {
-          this.article = response;
-          this.sourceLang = this.article.languageCode;
-          console.log(response);
-          this.lastroute = response1['articleId'];
-          this.loading = false;
+        .subscribe({
+          next: (response) => {
+            this.article = response;
+            this.sourceLang = this.article.languageCode;
+            console.log(response);
+            this.lastroute = response1['articleId'];
+            this.loading = false;
+          },
+          error: (err) => {
+            console.error('Article error:', err);
+            this.error = "This article couldn't be loaded.";
+            this.loading = false;
+          }
         });
       }else{
         this.loading = false;
