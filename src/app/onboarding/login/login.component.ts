@@ -46,6 +46,7 @@ export class LoginComponent {
 
    submit(){
      this.loading = true;
+     this.error = '';
      this.authService.login(this.email, this.password).subscribe({
        next: (response) => {
          this.router.navigate(['/app'])

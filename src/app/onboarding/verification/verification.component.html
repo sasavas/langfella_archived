@@ -1,1 +1,8 @@
-<h5>Your registiration process has been successfully comleted!</h5>
+@if (loading) {
+  <h5>Verifying your account...</h5>
+} @else if (error) {
+  <h5>We couldn't verify your account</h5>
+  <p class="text-danger" role="alert">{{error}}</p>
+} @else {
+  <h5>Your registration process has been successfully completed!</h5>
+}

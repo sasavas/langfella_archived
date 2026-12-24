@@ -33,6 +33,7 @@ export class ResetPasswordComponent {
   emailFormControl = new FormControl('', [Validators.required, Validators.email]);
   email: string = "";
   password: string = "";
+  error: string = "";
   loading: boolean = false
   matcher = new MyErrorStateMatcher();
   verificationCode = "";
@@ -56,6 +57,7 @@ export class ResetPasswordComponent {
 
    submit(){
      this.loading = true;
+     this.error = '';
        if(!this.verificationCode){
          this.authService.resetPassword(this.email).subscribe({
            next: (response) => {
@@ -63,8 +65,8 @@ export class ResetPasswordComponent {
              this.loading = false;
            },
            error: (err) => {
-             const errorMsg = typeof err === 'string' ? err : (err?.detail || 'Failed to send reset email');
-             console.error('Reset password error:', errorMsg);
+             this.error = typeof err === 'string' ? err : (err?.detail || 'Failed to send reset email');
+             console.error('Reset password error:', this.error);
              this.loading = false;
            }
          })
@@ -75,8 +77,8 @@ export class ResetPasswordComponent {
            this.loading = false;
          },
          error: (err) => {
-           const errorMsg = typeof err === 'string' ? err : (err?.detail || 'Failed to reset password');
-           console.error('Verify password reset error:', errorMsg);
+           this.error = typeof err === 'string' ? err : (err?.detail || 'Failed to reset password');
+           console.error('Verify password reset error:', this.error);
            this.loading = false;
          }
        })

@@ -29,14 +29,14 @@ export class AuthService {
   constructor(private http: HttpClient) {}
 
   logout() {
+    // End the local session even if the request fails (e.g. the token has expired),
+    // otherwise the user would still be logged in on this device.
     return this.http
       .get<any>(this.logoutLink)
       .pipe(
-        tap(() => {
-          this.user.next(null);
-          if (typeof localStorage !== 'undefined') {
-            localStorage.removeItem('user');
-          }
+        tap({
+          next: () => this.clearSession(),
+          error: () => this.clearSession(),
         }),
         catchError(this.rhandleError)
       );
@@ -161,6 +161,13 @@ export class AuthService {
 
     return throwError(() => 'An unknown error occurred.');
   };
+
+  private clearSession() {
+    this.user.next(null);
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem('user');
+    }
+  }
 
   private handleUser(email: string, userId: string, jwt: string) {
     const user = new User(email, userId, jwt);

@@ -36,6 +36,9 @@
           <mat-error>Password is <strong>required</strong></mat-error>
         }
       </mat-form-field>
+      @if (error) {
+        <p class="text-danger" role="alert">{{error}}</p>
+      }
       <button mat-raised-button class="ea_button bg_tertiary c_white" color="primary" (click)="submit()">Submit</button>
   </form>
   <div class="d-flex my-4">
