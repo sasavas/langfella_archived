@@ -47,6 +47,11 @@ export class TranslateDialogComponent {
   }
 
   addWord(){
+    // Nothing to save until the translation has arrived
+    if (!this.translatedList.length) {
+      return;
+    }
+
     this.userWord.translations = this.translatedList
     console.log(this.userWord);
     this.wordService.postWord(this.userWord).subscribe({

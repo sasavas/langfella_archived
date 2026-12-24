@@ -6,6 +6,7 @@ import { TranslationService } from '../../../shared/services/translations.servic
 import { MatIconModule } from '@angular/material/icon';
 import { UserWord } from '../../../shared/models/word';
 import { APP_CONSTANTS } from '../../../shared/constants/app.constants';
+import { Subscription } from 'rxjs';
 @Component({
   selector: 'app-chapter',
   standalone: true,
@@ -35,6 +36,7 @@ export class ChapterComponent {
   maxCharAndroid: boolean = false;
   showAndroidTranslation: boolean = false;
   private readonly translationConfig = APP_CONSTANTS.translation;
+  private translationRequest?: Subscription;
 
   constructor(
     private cdRef: ChangeDetectorRef,
@@ -59,6 +61,7 @@ export class ChapterComponent {
   ngOnDestroy() {
     // Event listener'ı temizle
     document.removeEventListener('selectionchange', this.handleSelectionChange);
+    this.translationRequest?.unsubscribe();
 
     this.translation = null;
     this.translated = null;
@@ -88,25 +91,7 @@ export class ChapterComponent {
         if (event instanceof TouchEvent && event.changedTouches.length > 0) {
           // alert("touch");
           this.translation = s.toString().replace(/["“”]/g, '');
-          this.translationService.getTranslation(this.translation, this.sourceLanguage, this.translationConfig.targetLanguageCode).subscribe({
-            next: (response) => {
-              console.log(response);
-              this.translated = response;
-              this.userWord = {
-                text: this.translation,
-                sourceLanguageCode: this.sourceLanguage,
-                targetLanguageCode: this.translationConfig.targetLanguageCode,
-                translations: this.translated,
-                exampleSentence: this.translation,
-                familiarityLevel: "New",
-              }
-            },
-            error: (err) => {
-              //TO DO: SWITCH CASE ALL ERRORS
-              this.error = err.detail;
-              alert(this.error);
-            }
-          });
+          this.requestTranslation(this.translation);
           setTimeout(() => {
             if (window.getSelection) {
               window.getSelection()?.removeAllRanges();
@@ -168,24 +153,7 @@ export class ChapterComponent {
           .trim()
           .replace(/[.,;"]/g, '');
           this.translation = str.replace(/["“”]/g, '');
-          this.translationService.getTranslation(this.translation, this.sourceLanguage, this.translationConfig.targetLanguageCode).subscribe({
-            next: (response) => {
-              this.translated = response;
-              this.userWord = {
-                text: this.translation,
-                sourceLanguageCode: this.sourceLanguage,
-                targetLanguageCode: this.translationConfig.targetLanguageCode,
-                translations: this.translated,
-                exampleSentence: this.translation,
-                familiarityLevel: "New",
-              }
-            },
-            error: (err) => {
-              //TO DO: SWITCH CASE ALL ERRORS
-              this.error = err.detail;
-              alert(this.error);
-            }
-          });
+          this.requestTranslation(this.translation);
           window.getSelection()?.removeAllRanges();
        }
       }
@@ -217,18 +185,23 @@ export class ChapterComponent {
     }
   }
 
-  translateForAndroid(){
-    this.androidTranslation = this.translation;
-    this.translationService.getTranslation(this.androidTranslation, this.sourceLanguage, this.translationConfig.targetLanguageCode).subscribe({
+  private requestTranslation(text: string) {
+    // Drop the previous request, so a late response can't end up under another word.
+    this.translationRequest?.unsubscribe();
+    this.translated = null;
+    this.userWord = {};
+
+    // Use `text` in the response, because `this.translation` may have changed by then:
+    // on Android it's reset as soon as the selection is cleared.
+    this.translationRequest = this.translationService.getTranslation(text, this.sourceLanguage, this.translationConfig.targetLanguageCode).subscribe({
       next: (response) => {
-        console.log(response);
         this.translated = response;
         this.userWord = {
-          text: this.translation,
+          text,
           sourceLanguageCode: this.sourceLanguage,
           targetLanguageCode: this.translationConfig.targetLanguageCode,
           translations: this.translated,
-          exampleSentence: this.translation,
+          exampleSentence: text,
           familiarityLevel: "New",
         }
       },
@@ -238,6 +211,11 @@ export class ChapterComponent {
         alert(this.error);
       }
     });
+  }
+
+  translateForAndroid(){
+    this.androidTranslation = this.translation;
+    this.requestTranslation(this.androidTranslation);
     this.showAndroidTranslation = true;
     setTimeout(() => {
       if (window.getSelection) {
@@ -277,6 +255,7 @@ export class ChapterComponent {
     if (window.getSelection) {
       window.getSelection()?.removeAllRanges();
     }
+    this.translationRequest?.unsubscribe();
     this.translation = null;
     this.translated = null;
     this.userWord = {};
